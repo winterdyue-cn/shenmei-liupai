@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测测你的审美流派</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #faf3e7;
+        --bg-soft: #f3e8d5;
+        --card: #fffdf8;
+        --ink: #33291f;
+        --ink-soft: #7a6a58;
+        --line: #e9dcc4;
+        --accent: #c96f4a;
+        --accent-deep: #a8542f;
+        --accent-soft: #f6e3d3;
+        --shadow: 0 18px 40px rgba(122, 90, 50, 0.14);
+        --radius: 26px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221a13;
+          --bg-soft: #2c2117;
+          --card: #2e241a;
+          --ink: #f3e9da;
+          --ink-soft: #bfae97;
+          --line: #463723;
+          --accent: #e08a5f;
+          --accent-deep: #eda87e;
+          --accent-soft: #42301f;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+        transition: background 0.6s ease;
+      }
+      .serif { font-family: "Noto Serif SC", "Songti SC", serif; }
+      .en { font-family: "Playfair Display", Georgia, serif; }
+
+      /* decorative flat dots */
+      .dots { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+      .dots i { position: absolute; border-radius: 50%; opacity: 0.5; }
+      .dots i:nth-child(1) { width: 130px; height: 130px; background: #eed9b8; top: -50px; right: -40px; }
+      .dots i:nth-child(2) { width: 70px; height: 70px; background: #e5c9a8; bottom: 12%; left: -24px; }
+      .dots i:nth-child(3) { width: 26px; height: 26px; background: var(--accent); opacity: 0.28; top: 22%; left: 8%; }
+      .dots i:nth-child(4) { width: 16px; height: 16px; background: var(--accent); opacity: 0.35; bottom: 20%; right: 10%; }
+      @media (prefers-color-scheme: dark) {
+        .dots i:nth-child(1) { background: #3a2c1c; }
+        .dots i:nth-child(2) { background: #3a2c1c; }
+      }
+
+      .wrap {
+        position: relative; z-index: 1;
+        max-width: 480px; margin: 0 auto;
+        padding: 28px 20px 48px;
+        min-height: 100dvh;
+        display: flex; flex-direction: column;
+      }
+      .screen { display: none; flex: 1; flex-direction: column; }
+      .screen.active { display: flex; animation: rise 0.45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- start screen ---------- */
+      .start-top { text-align: center; padding-top: 6vh; }
+      .palette-preview { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
+      .palette-preview span { width: 30px; height: 30px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+      .start-top h1 {
+        font-family: "Noto Serif SC", "Songti SC", serif;
+        font-size: 40px; font-weight: 900; line-height: 1.25; margin: 0 0 14px;
+        letter-spacing: 0.02em;
+      }
+      .start-top .sub { font-size: 16px; color: var(--ink-soft); margin: 0 0 8px; line-height: 1.7; }
+      .start-top .en-line { font-size: 13px; letter-spacing: 0.32em; color: var(--accent); text-transform: uppercase; margin: 0 0 30px; }
+      .style-cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 38px; max-width: 360px; }
+      .style-cloud span {
+        font-size: 13px; padding: 7px 13px; border-radius: 999px;
+        background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
+      }
+      .btn-main {
+        appearance: none; border: none; cursor: pointer;
+        width: 100%; max-width: 340px; margin: 0 auto;
+        padding: 17px 24px; border-radius: 999px;
+        background: var(--accent); color: #fff8ef;
+        font-size: 18px; font-weight: 700; letter-spacing: 0.12em;
+        box-shadow: 0 12px 26px rgba(201, 111, 74, 0.35);
+        transition: transform 0.15s ease, background 0.2s ease;
+        min-height: 56px;
+      }
+      .btn-main:active { transform: scale(0.97); background: var(--accent-deep); }
+      .fineprint { text-align: center; font-size: 12px; color: var(--ink-soft); margin-top: 18px; }
+
+      /* ---------- quiz screen ---------- */
+      .quiz-head { margin-bottom: 26px; }
+      .quiz-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+      .quiz-count { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; }
+      .quiz-count b { color: var(--accent); font-size: 20px; }
+      .quiz-hint { font-size: 12px; color: var(--ink-soft); }
+      .track { height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+      .track i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width 0.4s ease; }
+      .q-card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 28px 22px 24px;
+      }
+      .q-num { font-size: 12px; letter-spacing: 0.3em; color: var(--accent); margin: 0 0 10px; text-transform: uppercase; }
+      .q-text { font-size: 23px; font-weight: 800; line-height: 1.45; margin: 0 0 22px; }
+      .opts { display: flex; flex-direction: column; gap: 12px; }
+      .opt {
+        appearance: none; cursor: pointer; text-align: left;
+        display: flex; align-items: center; gap: 14px;
+        width: 100%; padding: 15px 16px; min-height: 58px;
+        background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px;
+        font-size: 16px; color: var(--ink); font-family: inherit; line-height: 1.4;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      }
+      .opt:active { transform: scale(0.985); }
+      .opt .letter {
+        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--accent-soft); color: var(--accent-deep);
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 15px;
+      }
+      .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+      .opt.picked .letter { background: var(--accent); color: #fff8ef; }
+      .back-btn {
+        appearance: none; background: none; border: none; cursor: pointer;
+        align-self: flex-start; margin-top: 18px; padding: 10px 6px; min-height: 40px;
+        font-size: 14px; color: var(--ink-soft); font-family: inherit;
+      }
+      .back-btn[hidden] { display: none; }
+
+      /* ---------- result screen ---------- */
+      .result-card {
+        border-radius: 30px; overflow: hidden;
+        box-shadow: 0 24px 50px rgba(60, 40, 20, 0.28);
+        color: #2b2b2b;
+      }
+      .rc-inner { padding: 30px 26px 24px; }
+      .rc-eyebrow { font-size: 12px; letter-spacing: 0.34em; margin: 0 0 14px; opacity: 0.75; text-transform: uppercase; }
+      .rc-name { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 42px; font-weight: 900; line-height: 1.15; margin: 0; }
+      .rc-en { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 19px; margin: 6px 0 22px; opacity: 0.85; }
+      .swatches { display: flex; border-radius: 14px; overflow: hidden; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05); }
+      .swatches i { flex: 1; height: 54px; display: block; }
+      .swatch-names { display: flex; margin-bottom: 22px; }
+      .swatch-names span { flex: 1; text-align: center; font-size: 11px; opacity: 0.75; padding-top: 2px; }
+      .rc-quote {
+        font-family: "Noto Serif SC", "Songti SC", serif;
+        font-size: 21px; font-weight: 600; line-height: 1.6; margin: 0 0 22px;
+      }
+      .rc-quote::before { content: "「"; opacity: 0.5; }
+      .rc-quote::after { content: "」"; opacity: 0.5; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      .chips span { font-size: 13.5px; font-weight: 700; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.45); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+      .rc-rows { border-top: 1px dashed rgba(0,0,0,0.18); padding-top: 18px; display: grid; gap: 12px; }
+      .rc-row { display: flex; gap: 12px; font-size: 14.5px; line-height: 1.55; }
+      .rc-row b { flex: 0 0 64px; font-size: 12.5px; letter-spacing: 0.14em; padding-top: 2px; opacity: 0.7; }
+      .rc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 11px; letter-spacing: 0.18em; opacity: 0.65; }
+      .share-tip { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 20px 0 16px; line-height: 1.7; }
+      .btn-ghost {
+        appearance: none; cursor: pointer; width: 100%; max-width: 340px; margin: 0 auto;
+        padding: 15px 24px; min-height: 52px; border-radius: 999px;
+        background: transparent; border: 1.5px solid var(--accent); color: var(--accent-deep);
+        font-size: 16px; font-weight: 700; letter-spacing: 0.1em; font-family: inherit;
+        transition: background 0.2s ease, transform 0.15s ease;
+        display: block;
+      }
+      .btn-ghost:active { transform: scale(0.97); background: var(--accent-soft); }
+      @media (prefers-color-scheme: dark) { .btn-ghost { color: var(--accent); } }
+    </style>
+  </head>
+  <body>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+
+      <!-- 开始页 -->
+      <section class="screen active" id="screen-start">
+        <div class="start-top">
+          <div class="palette-preview" aria-hidden="true">
+            <span style="background:#d9c7b2"></span>
+            <span style="background:#a6192e"></span>
+            <span style="background:#ff9ec7"></span>
+            <span style="background:#b8d4d6"></span>
+            <span style="background:#7a9b6d"></span>
+            <span style="background:#b89b6a"></span>
+          </div>
+          <p class="en-line en">What's Your Aesthetic</p>
+          <h1>测测你的<br />审美流派</h1>
+          <p class="sub">10 道题，2 分钟<br />找到属于你的氛围感</p>
+        </div>
+        <div class="style-cloud" aria-hidden="true">
+          <span>法式慵懒</span><span>复古港风</span><span>Y2K 千禧辣妹</span><span>甜酷</span>
+          <span>盐系清冷</span><span>森系文艺</span><span>暗黑学院</span><span>老钱风</span>
+        </div>
+        <button class="btn-main" id="btn-start" type="button">开始测试</button>
+        <p class="fineprint">娱乐测试，仅供开心</p>
+      </section>
+
+      <!-- 答题页 -->
+      <section class="screen" id="screen-quiz">
+        <div class="quiz-head">
+          <div class="quiz-meta">
+            <span class="quiz-count">第 <b id="q-now">1</b> / 10 题</span>
+            <span class="quiz-hint">凭第一感觉选就好</span>
+          </div>
+          <div class="track"><i id="q-bar"></i></div>
+        </div>
+        <div class="q-card">
+          <p class="q-num en" id="q-num">Question 01</p>
+          <p class="q-text" id="q-text"></p>
+          <div class="opts" id="q-opts"></div>
+        </div>
+        <button class="back-btn" id="btn-back" type="button" hidden>← 回到上一题</button>
+      </section>
+
+      <!-- 结果页 -->
+      <section class="screen" id="screen-result">
+        <div class="result-card" id="result-card">
+          <div class="rc-inner" id="rc-inner"><!-- JS 填充 --></div>
+        </div>
+        <p class="share-tip">截图保存结果卡，分享给朋友测测 TA 是哪种</p>
+        <button class="btn-ghost" id="btn-again" type="button">重新测一次</button>
+      </section>
+
+    </div>
+
+    <script>
+      // 流派顺序即平分时的优先顺序
+      var STYLES = [
+        {
+          id: "french", name: "法式慵懒", en: "Effortless French",
+          colors: [["#F5EFE6", "奶油白"], ["#D9C7B2", "燕麦"], ["#A8B8C4", "雾蓝"], ["#8A6F55", "驼棕"], ["#2B2B2B", "墨色"]],
+          keywords: ["慵懒", "随性", "毫不费力"],
+          quote: "你的美，从来不赶时间。",
+          items: "白衬衫、碎花裙、草编包",
+          scenes: "午后咖啡馆、河边散步",
+          cardBg: "#F5EFE6", chipBg: "rgba(255,255,255,0.55)"
+        },
+        {
+          id: "hk", name: "复古港风", en: "Retro Hong Kong",
+          colors: [["#A6192E", "正红"], ["#1F3D2B", "墨绿"], ["#C9A86A", "鎏金"], ["#F2E3C9", "米白"], ["#2A2A2A", "墨色"]],
+          keywords: ["明艳", "大气", "有故事"],
+          quote: "你一出现，空气里都是八十年代的风。",
+          items: "丝绒裙、珍珠耳环、红唇",
+          scenes: "霓虹街头、老茶餐厅",
+          cardBg: "#F2E3C9", chipBg: "rgba(255,255,255,0.5)"
+        },
+        {
+          id: "y2k", name: "Y2K 千禧辣妹", en: "Y2K Millennium",
+          colors: [["#FF9EC7", "糖果粉"], ["#7FD4FF", "电光蓝"], ["#C0C0C0", "亮银"], ["#FFF06A", "亮黄"], ["#B388FF", "紫"]],
+          keywords: ["大胆", "闪亮", "玩心"],
+          quote: "你的快乐，是亮片做的。",
+          items: "短上衣、低腰裤、亮片包",
+          scenes: "音乐节、街拍",
+          cardBg: "#FDEBF4", chipBg: "rgba(255,255,255,0.6)"
+        },
+        {
+          id: "sweetcool", name: "甜酷", en: "Sweet & Cool",
+          colors: [["#E8B4D9", "粉紫"], ["#1A1A1A", "黑"], ["#FFFFFF", "白"], ["#FF6B9D", "玫红"], ["#B8C6DB", "浅蓝"]],
+          keywords: ["甜中带刺", "反差"],
+          quote: "甜是表象，酷才是底色。",
+          items: "黑色小裙子、厚底鞋、蝴蝶结",
+          scenes: "漫展、甜品店、演唱会",
+          cardBg: "#F9EDF5", chipBg: "rgba(255,255,255,0.6)"
+        },
+        {
+          id: "salt", name: "盐系清冷", en: "Salt · Minimal Cool",
+          colors: [["#E8E8E8", "冷灰"], ["#FFFFFF", "雾白"], ["#B8D4D6", "浅青"], ["#9AA5A8", "灰蓝"], ["#3A3A3A", "深灰"]],
+          keywords: ["干净", "克制", "高级"],
+          quote: "少即是多，你就是证明。",
+          items: "白衬衫、直筒牛仔裤、极简包",
+          scenes: "美术馆、空旷海边",
+          cardBg: "#EFF3F3", chipBg: "rgba(255,255,255,0.65)"
+        },
+        {
+          id: "mori", name: "森系文艺", en: "Mori · Forest Muse",
+          colors: [["#7A9B6D", "苔绿"], ["#F5F0E6", "米白"], ["#A67C52", "暖棕"], ["#D9C7A7", "浅褐"], ["#5B7A52", "深绿"]],
+          keywords: ["自然", "温柔", "治愈"],
+          quote: "你身上有风吹过树林的味道。",
+          items: "棉麻裙、帆布包、草帽",
+          scenes: "森林、市集、乡间小路",
+          cardBg: "#F1F3E7", chipBg: "rgba(255,255,255,0.55)"
+        },
+        {
+          id: "darkacademia", name: "暗黑学院", en: "Dark Academia",
+          colors: [["#3B2F2F", "深棕"], ["#1F3D2B", "墨绿"], ["#6B1F2A", "暗红"], ["#D9C7A7", "羊皮纸"], ["#2A2A2A", "墨色"]],
+          keywords: ["书卷", "神秘", "复古"],
+          quote: "你的浪漫，藏在旧书页里。",
+          items: "格纹西装、牛津鞋、旧书",
+          scenes: "图书馆、老校园、雨天",
+          cardBg: "#EFE7D3", chipBg: "rgba(255,255,255,0.5)"
+        },
+        {
+          id: "oldmoney", name: "老钱风", en: "Old Money",
+          colors: [["#B89B6A", "驼色"], ["#1F2A44", "藏青"], ["#F5F0E6", "象牙白"], ["#7A7A7A", "灰"], ["#3A3A3A", "深灰"]],
+          keywords: ["低调", "质感", "从容"],
+          quote: "贵气这东西装不出来，你天生就有。",
+          items: "针织衫、珍珠项链、皮质托特",
+          scenes: "马场、乡村俱乐部、老别墅",
+          cardBg: "#F3EDDF", chipBg: "rgba(255,255,255,0.55)"
+        }
+      ];
+
+      var QUESTIONS = [
+        { text: "周末理想的一天是？", options: [
+          ["在家看书喝咖啡", "darkacademia"], ["去海边发呆", "salt"], ["逛市集淘旧物", "mori"], ["打扮好去拍照", "y2k"]] },
+        { text: "衣柜里最多的颜色是？", options: [
+          ["黑白灰", "salt"], ["奶油色、大地色", "french"], ["亮色、糖果色", "y2k"], ["深色、复古色", "darkacademia"]] },
+        { text: "看到什么会忍不住拍照？", options: [
+          ["阳光下的树影", "mori"], ["街角的老建筑", "hk"], ["镜子里的自己", "sweetcool"], ["一杯拉花咖啡", "french"]] },
+        { text: "压力大时最想去哪？", options: [
+          ["山里或海边", "mori"], ["图书馆或博物馆", "darkacademia"], ["热闹商场血拼", "y2k"], ["安静的咖啡馆", "french"]] },
+        { text: "朋友形容你最多的词是？", options: [
+          ["温柔治愈", "mori"], ["高级有质感", "oldmoney"], ["明艳大方", "hk"], ["有趣好玩", "sweetcool"]] },
+        { text: "最喜欢的电影氛围是？", options: [
+          ["港片黄金年代", "hk"], ["法式文艺片", "french"], ["校园青春片", "sweetcool"], ["悬疑复古片", "darkacademia"]] },
+        { text: "出门选一款包，你选？", options: [
+          ["帆布包", "mori"], ["链条小包", "hk"], ["亮片包", "y2k"], ["皮质托特", "oldmoney"]] },
+        { text: "理想的家是什么样？", options: [
+          ["原木加绿植", "mori"], ["白墙加法式线条", "french"], ["极简冷色", "salt"], ["深色木加黄铜灯", "oldmoney"]] },
+        { text: "约会你会穿什么？", options: [
+          ["白衬衫牛仔裤", "salt"], ["碎花裙", "french"], ["短上衣加低腰裤", "y2k"], ["黑色小裙子", "sweetcool"]] },
+        { text: "你的快乐来源是？", options: [
+          ["一本好书", "darkacademia"], ["一顿大餐", "hk"], ["一张好看的自拍", "sweetcool"], ["买到心仪的老物件", "oldmoney"]] }
+      ];
+
+      var screens = {
+        start: document.getElementById("screen-start"),
+        quiz: document.getElementById("screen-quiz"),
+        result: document.getElementById("screen-result")
+      };
+      var current = 0;
+      var answers = []; // 每题选中的流派 id
+      var advancing = false;
+
+      function show(name) {
+        for (var k in screens) screens[k].classList.toggle("active", k === name);
+        window.scrollTo(0, 0);
+      }
+
+      function renderQuestion() {
+        var q = QUESTIONS[current];
+        document.getElementById("q-now").textContent = current + 1;
+        document.getElementById("q-bar").style.width = (current / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "Question " + String(current + 1).padStart(2, "0");
+        document.getElementById("q-text").textContent = q.text;
+        document.getElementById("btn-back").hidden = current === 0;
+        var box = document.getElementById("q-opts");
+        box.innerHTML = "";
+        var letters = ["A", "B", "C", "D"];
+        q.options.forEach(function (opt, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          var letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = letters[i];
+          var label = document.createElement("span");
+          label.textContent = opt[0];
+          btn.appendChild(letter);
+          btn.appendChild(label);
+          btn.addEventListener("click", function () { pick(btn, opt[1]); });
+          box.appendChild(btn);
+        });
+        // 重新触发入场动画
+        var card = document.querySelector(".q-card");
+        card.style.animation = "none";
+        void card.offsetWidth;
+        card.style.animation = "rise 0.35s ease both";
+      }
+
+      function pick(btn, styleId) {
+        if (advancing) return;
+        advancing = true;
+        btn.classList.add("picked");
+        answers[current] = styleId;
+        document.getElementById("q-bar").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          advancing = false;
+          current++;
+          if (current < QUESTIONS.length) {
+            renderQuestion();
+          } else {
+            showResult();
+          }
+        }, 240);
+      }
+
+      function computeResult() {
+        var scores = {};
+        STYLES.forEach(function (s) { scores[s.id] = 0; });
+        answers.forEach(function (id) { if (id) scores[id] += 2; });
+        var best = STYLES[0];
+        STYLES.forEach(function (s) { if (scores[s.id] > scores[best.id]) best = s; });
+        return best;
+      }
+
+      function showResult() {
+        var s = computeResult();
+        var card = document.getElementById("result-card");
+        card.style.background = s.cardBg;
+        var sw = s.colors.map(function (c) { return '<i style="background:' + c[0] + '"></i>'; }).join("");
+        var swNames = s.colors.map(function (c) { return "<span>" + c[1] + "</span>"; }).join("");
+        var chips = s.keywords.map(function (k) { return "<span>#" + k + "</span>"; }).join("");
+        document.getElementById("rc-inner").innerHTML =
+          '<p class="rc-eyebrow en">My Aesthetic Style</p>' +
+          '<h2 class="rc-name">' + s.name + "</h2>" +
+          '<p class="rc-en">' + s.en + "</p>" +
+          '<div class="swatches">' + sw + "</div>" +
+          '<div class="swatch-names">' + swNames + "</div>" +
+          '<p class="rc-quote">' + s.quote + "</p>" +
+          '<div class="chips">' + chips + "</div>" +
+          '<div class="rc-rows">' +
+            '<div class="rc-row"><b>代表单品</b><span>' + s.items + "</span></div>" +
+            '<div class="rc-row"><b>适合场景</b><span>' + s.scenes + "</span></div>" +
+          "</div>" +
+          '<div class="rc-foot"><span>测测你的审美流派</span><span class="en">AESTHETIC TEST</span></div>';
+        show("result");
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        current = 0; answers = [];
+        show("quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (current > 0) { current--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        current = 0; answers = [];
+        show("start");
+      });
+    </script>
+  </body>
+</html>
