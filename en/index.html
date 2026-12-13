@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What's Your Aesthetic? — A 2-Minute Style Quiz</title>
+<meta name="description" content="10 questions, 2 minutes. Find the aesthetic that feels like you — Effortless French, Dark Academia, Old Money, Y2K and more.">
+<meta property="og:title" content="What's Your Aesthetic?">
+<meta property="og:description" content="10 questions, 2 minutes. Find the aesthetic that feels like you.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --ink:#2b2620; --muted:#8a7f72; --paper:#faf6ef; --card:#fffdf8;
+    --accent:#b3543f; --line:#e7dccb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    color:var(--ink); min-height:100dvh;
+    background:
+      radial-gradient(60rem 40rem at 110% -10%, #f3ddc8 0%, transparent 55%),
+      radial-gradient(50rem 36rem at -20% 110%, #dfe4d2 0%, transparent 55%),
+      var(--paper);
+    display:flex; justify-content:center;
+  }
+  .wrap{width:100%;max-width:520px;padding:28px 20px 48px}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  .screen{display:none}
+  .screen.active{display:block;animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- start ---------- */
+  .eyebrow{letter-spacing:.32em;font-size:11px;text-transform:uppercase;color:var(--muted);text-align:center}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(40px,11vw,58px);
+     line-height:1.08;text-align:center;margin:18px 0 6px}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{text-align:center;color:var(--muted);font-size:15px;line-height:1.6;margin:10px 8px 0}
+  .strip{display:flex;gap:6px;margin:30px 0 6px}
+  .strip i{flex:1;height:74px;border-radius:12px;display:block}
+  .strip i:nth-child(1){background:linear-gradient(160deg,#f5efe6,#d9c7b2)}
+  .strip i:nth-child(2){background:linear-gradient(160deg,#a6192e,#6b1f2a)}
+  .strip i:nth-child(3){background:linear-gradient(160deg,#ff9ec7,#b388ff)}
+  .strip i:nth-child(4){background:linear-gradient(160deg,#7a9b6d,#3f5a38)}
+  .strip i:nth-child(5){background:linear-gradient(160deg,#1f2a44,#b89b6a)}
+  .strip i:nth-child(6){background:linear-gradient(160deg,#e8e8e8,#9aa5a8)}
+  .meta{display:flex;justify-content:center;gap:10px;margin:22px 0 26px;flex-wrap:wrap}
+  .meta span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);
+             background:rgba(255,255,255,.55);padding:6px 12px;border-radius:999px}
+  .btn{display:block;width:100%;border:none;cursor:pointer;border-radius:16px;
+       padding:17px;font-size:16.5px;font-weight:600;letter-spacing:.02em;
+       background:var(--ink);color:#faf6ef;transition:transform .15s ease,opacity .15s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .fine{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
+
+  /* ---------- quiz ---------- */
+  .q-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+  .q-top b{color:var(--ink);font-size:15px}
+  .bar{height:5px;background:var(--line);border-radius:99px;margin:12px 0 30px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
+  .q-num{letter-spacing:.3em;font-size:11px;text-transform:uppercase;color:var(--accent)}
+  .q-text{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,7vw,34px);
+          line-height:1.25;margin:12px 0 28px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+       background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+       padding:17px 18px;margin-bottom:12px;font-size:16px;color:var(--ink);
+       transition:border-color .15s ease,background .15s ease,transform .15s ease}
+  .opt:active{transform:scale(.99)}
+  .opt .letter{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);
+       display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+  .opt.picked{border-color:var(--accent);background:#fdf1ec}
+  .opt.picked .letter{background:var(--accent);border-color:var(--accent);color:#fff}
+  .back{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:8px 0}
+
+  /* ---------- result ---------- */
+  .r-eyebrow{text-align:center;letter-spacing:.32em;font-size:11px;text-transform:uppercase;color:var(--muted)}
+  .card{margin-top:18px;border-radius:26px;padding:34px 26px 26px;position:relative;overflow:hidden;
+        box-shadow:0 24px 50px rgba(60,45,30,.16);border:1px solid rgba(0,0,0,.05)}
+  .card::before{content:"";position:absolute;inset:0;pointer-events:none;
+        background:radial-gradient(24rem 14rem at 115% -10%,rgba(255,255,255,.65),transparent 60%)}
+  .rc-eyebrow{letter-spacing:.3em;font-size:10.5px;text-transform:uppercase;opacity:.55}
+  .rc-name{font-family:Georgia,"Times New Roman",serif;font-weight:400;
+           font-size:clamp(34px,9.5vw,46px);line-height:1.12;margin:10px 0 4px}
+  .rc-tag{font-size:14.5px;opacity:.65;font-style:italic;font-family:Georgia,serif}
+  .swatches{display:flex;gap:7px;margin:24px 0 8px}
+  .swatches i{flex:1;height:46px;border-radius:10px;display:block;border:1px solid rgba(0,0,0,.06)}
+  .swatch-names{display:flex;gap:7px}
+  .swatch-names span{flex:1;text-align:center;font-size:10px;opacity:.6;line-height:1.3}
+  .rc-quote{font-family:Georgia,serif;font-style:italic;font-size:19px;line-height:1.45;margin:24px 0 18px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .chips span{font-size:12.5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.55);
+              border:1px solid rgba(0,0,0,.07)}
+  .rc-rows{border-top:1px solid rgba(0,0,0,.1);padding-top:16px;display:grid;gap:10px}
+  .rc-row{display:flex;gap:14px;font-size:14px;line-height:1.5}
+  .rc-row b{flex:none;width:86px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;padding-top:2px}
+  .rc-foot{display:flex;justify-content:space-between;margin-top:24px;padding-top:14px;
+           border-top:1px solid rgba(0,0,0,.1);font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.55}
+  .runner{margin-top:16px;background:rgba(255,255,255,.6);border:1px solid var(--line);
+          border-radius:16px;padding:15px 18px;font-size:14.5px;line-height:1.55}
+  .runner b{font-family:Georgia,serif;font-size:16px}
+  .actions{display:grid;gap:12px;margin-top:22px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;
+         background:var(--ink);color:#faf6ef;font-size:14px;padding:12px 20px;border-radius:999px;
+         transition:.3s ease;pointer-events:none;z-index:9;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <section class="screen active" id="screen-start">
+    <p class="eyebrow">Aesthetic Test</p>
+    <h1>What's Your<br><em>Aesthetic?</em></h1>
+    <p class="sub">Everyone has a vibe. Ten little choices,<br>and we'll name yours.</p>
+    <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="meta"><span>10 questions</span><span>2 minutes</span><span>8 aesthetics</span></div>
+    <button class="btn" id="btn-start" type="button">Find my aesthetic →</button>
+    <p class="fine">Just for fun. Go with your first instinct.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="screen-quiz">
+    <div class="q-top"><span>Question <b id="q-now">1</b> / 10</span><span>First instinct wins</span></div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="q-card">
+      <p class="q-num" id="q-num">Question 01</p>
+      <h2 class="q-text" id="q-text"></h2>
+      <div id="q-opts"></div>
+    </div>
+    <button class="back" id="btn-back" type="button" hidden>← Back</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <p class="r-eyebrow">Your aesthetic is</p>
+    <div class="card" id="result-card"><div id="rc-inner"></div></div>
+    <div class="runner" id="runner"></div>
+    <div class="actions">
+      <button class="btn" id="btn-share" type="button">Share my result</button>
+      <button class="btn ghost" id="btn-again" type="button">Take it again</button>
+    </div>
+    <p class="fine">Screenshot the card to save it. Send it to a friend —<br>bet you can guess theirs before they finish.</p>
+  </section>
+
+</div>
+<div class="toast" id="toast">Link copied</div>
+
+<script>
+// Order doubles as tie-break priority.
+var STYLES = [
+  { id:"french", name:"Effortless French", tag:"Chic, but never trying",
+    colors:[["#F5EFE6","Cream"],["#D9C7B2","Oat"],["#A8B8C4","Mist Blue"],["#8A6F55","Camel"],["#2B2B2B","Ink"]],
+    keywords:["effortless","undone","romantic"],
+    quote:"Your beauty never hurries — and somehow always arrives on time.",
+    items:"White shirt, floral dress, woven straw bag",
+    scenes:"Slow café afternoons, riverside walks",
+    cardBg:"linear-gradient(165deg,#F8F2E8,#EFE3D2)" },
+  { id:"hk", name:"Retro Hong Kong", tag:"Neon, velvet & main-character energy",
+    colors:[["#A6192E","Scarlet"],["#1F3D2B","Deep Green"],["#C9A86A","Gold"],["#F2E3C9","Ivory"],["#2A2A2A","Ink"]],
+    keywords:["bold","glamorous","cinematic"],
+    quote:"You walk in, and suddenly the whole room is a 1980s film still.",
+    items:"Velvet dress, pearl earrings, a proper red lip",
+    scenes:"Neon streets, old-school tea houses",
+    cardBg:"linear-gradient(165deg,#F6E9D2,#EFDDBE)" },
+  { id:"y2k", name:"Y2K Pop", tag:"Glitter is a personality trait",
+    colors:[["#FF9EC7","Candy Pink"],["#7FD4FF","Electric Blue"],["#C0C0C0","Chrome"],["#FFF06A","Lemon"],["#B388FF","Lilac"]],
+    keywords:["playful","shiny","fearless"],
+    quote:"Your happiness is made of sequins, and honestly? It works.",
+    items:"Baby tee, low-rise jeans, sequin bag",
+    scenes:"Music festivals, street-style photos",
+    cardBg:"linear-gradient(165deg,#FDEBF4,#F6E3F7)" },
+  { id:"sweetcool", name:"Sweet & Cool", tag:"Sugar with an edge",
+    colors:[["#E8B4D9","Pink Lilac"],["#1A1A1A","Black"],["#FFFFFF","White"],["#FF6B9D","Hot Pink"],["#B8C6DB","Powder Blue"]],
+    keywords:["contrast","cute-but-dangerous","unpredictable"],
+    quote:"Sweet is the packaging. Cool is what's inside.",
+    items:"Little black dress, platform shoes, one perfect bow",
+    scenes:"Concerts, dessert shops, anywhere with a mirror",
+    cardBg:"linear-gradient(165deg,#FBEFF6,#F3E4F0)" },
+  { id:"salt", name:"Salt Minimal", tag:"Less, but better",
+    colors:[["#E8E8E8","Cool Grey"],["#FFFFFF","Fog White"],["#B8D4D6","Pale Aqua"],["#9AA5A8","Slate"],["#3A3A3A","Charcoal"]],
+    keywords:["clean","restrained","quietly expensive"],
+    quote:"Less is more — and you're the proof.",
+    items:"Crisp white shirt, straight jeans, one perfect tote",
+    scenes:"Art museums, empty beaches, white walls",
+    cardBg:"linear-gradient(165deg,#F2F5F5,#E4EBEB)" },
+  { id:"mori", name:"Mori Forest", tag:"Soft, green & unbothered",
+    colors:[["#7A9B6D","Moss"],["#F5F0E6","Rice White"],["#A67C52","Warm Brown"],["#D9C7A7","Sand"],["#5B7A52","Forest"]],
+    keywords:["natural","gentle","healing"],
+    quote:"You carry the smell of wind through trees wherever you go.",
+    items:"Linen dress, canvas tote, straw hat",
+    scenes:"Forests, farmers' markets, country lanes",
+    cardBg:"linear-gradient(165deg,#F3F5E9,#E6EBD6)" },
+  { id:"darkacademia", name:"Dark Academia", tag:"Romance, but make it library",
+    colors:[["#3B2F2F","Espresso"],["#1F3D2B","Library Green"],["#6B1F2A","Oxblood"],["#D9C7A7","Parchment"],["#2A2A2A","Ink"]],
+    keywords:["bookish","mysterious","vintage"],
+    quote:"Your romance is pressed between the pages of old books.",
+    items:"Plaid blazer, oxford shoes, a well-loved novel",
+    scenes:"Libraries, old campuses, rainy days",
+    cardBg:"linear-gradient(165deg,#F1E9D6,#E7DCC2)" },
+  { id:"oldmoney", name:"Old Money", tag:"Quiet luxury, loud confidence",
+    colors:[["#B89B6A","Camel"],["#1F2A44","Navy"],["#F5F0E6","Ivory"],["#7A7A7A","Grey"],["#3A3A3A","Charcoal"]],
+    keywords:["understated","timeless","composed"],
+    quote:"Real elegance can't be faked. You were simply born with it.",
+    items:"Cashmere knit, pearl necklace, leather tote",
+    scenes:"Country clubs, old villas, long lunches",
+    cardBg:"linear-gradient(165deg,#F5EFE0,#EBE0C8)" }
+];
+
+var QUESTIONS = [
+  { text:"Your ideal weekend looks like…", options:[
+    ["A book, a coffee, zero plans","darkacademia"],
+    ["Staring at the sea, doing nothing","salt"],
+    ["Hunting treasures at a flea market","mori"],
+    ["Dressed up, out taking photos","y2k"]] },
+  { text:"Your closet is mostly…", options:[
+    ["Black, white, grey — that's it","salt"],
+    ["Cream and earthy tones","french"],
+    ["Bright candy colors","y2k"],
+    ["Deep, moody, vintage shades","darkacademia"]] },
+  { text:"You can't resist photographing…", options:[
+    ["Sunlight through the trees","mori"],
+    ["Old buildings on street corners","hk"],
+    ["Yourself, obviously","sweetcool"],
+    ["Latte art, every single time","french"]] },
+  { text:"Stressed out. You escape to…", options:[
+    ["The mountains or the beach","mori"],
+    ["A library or museum","darkacademia"],
+    ["A mall, for retail therapy","y2k"],
+    ["A quiet little café","french"]] },
+  { text:"Friends describe you as…", options:[
+    ["Warm and healing","mori"],
+    ["Elegant, expensive taste","oldmoney"],
+    ["Striking, impossible to miss","hk"],
+    ["Fun, a little chaotic","sweetcool"]] },
+  { text:"Pick a film mood:", options:[
+    ["Golden-age Hong Kong cinema","hk"],
+    ["A slow French art film","french"],
+    ["A campus coming-of-age story","sweetcool"],
+    ["A moody vintage mystery","darkacademia"]] },
+  { text:"One bag for the rest of your life:", options:[
+    ["A canvas tote","mori"],
+    ["A chain-strap mini bag","hk"],
+    ["Something sequined","y2k"],
+    ["A structured leather tote","oldmoney"]] },
+  { text:"Your dream home is…", options:[
+    ["Wood, plants, sunlight","mori"],
+    ["White walls, French moulding","french"],
+    ["Minimal, cool-toned, empty-ish","salt"],
+    ["Dark wood and brass lamps","oldmoney"]] },
+  { text:"Date night outfit:", options:[
+    ["White shirt and jeans","salt"],
+    ["A floral dress","french"],
+    ["Baby tee and low-rise jeans","y2k"],
+    ["A little black dress","sweetcool"]] },
+  { text:"Your purest joy comes from…", options:[
+    ["A really good book","darkacademia"],
+    ["A really good meal","hk"],
+    ["A really good selfie","sweetcool"],
+    ["Finding a perfect vintage piece","oldmoney"]] }
+];
+
+var screens = {
+  start: document.getElementById("screen-start"),
+  quiz: document.getElementById("screen-quiz"),
+  result: document.getElementById("screen-result")
+};
+var current = 0, answers = [], advancing = false, finalStyle = null;
+
+function show(name){
+  for (var k in screens) screens[k].classList.toggle("active", k === name);
+  window.scrollTo(0,0);
+}
+
+function renderQuestion(){
+  var q = QUESTIONS[current];
+  document.getElementById("q-now").textContent = current + 1;
+  document.getElementById("q-bar").style.width = (current / QUESTIONS.length * 100) + "%";
+  document.getElementById("q-num").textContent = "Question " + String(current + 1).padStart(2,"0");
+  document.getElementById("q-text").textContent = q.text;
+  document.getElementById("btn-back").hidden = current === 0;
+  var box = document.getElementById("q-opts");
+  box.innerHTML = "";
+  ["A","B","C","D"].forEach(function(letter, i){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "opt";
+    var l = document.createElement("span"); l.className = "letter"; l.textContent = letter;
+    var t = document.createElement("span"); t.textContent = q.options[i][0];
+    btn.appendChild(l); btn.appendChild(t);
+    btn.addEventListener("click", function(){ pick(btn, q.options[i][1]); });
+    box.appendChild(btn);
+  });
+  var card = document.querySelector(".q-card");
+  card.style.animation = "none"; void card.offsetWidth;
+  card.style.animation = "rise .35s ease both";
+}
+
+function pick(btn, styleId){
+  if (advancing) return;
+  advancing = true;
+  btn.classList.add("picked");
+  answers[current] = styleId;
+  document.getElementById("q-bar").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+  setTimeout(function(){
+    advancing = false; current++;
+    if (current < QUESTIONS.length) renderQuestion(); else showResult();
+  }, 260);
+}
+
+function ranked(){
+  var scores = {};
+  STYLES.forEach(function(s){ scores[s.id] = 0; });
+  answers.forEach(function(id){ if (id) scores[id] += 2; });
+  return STYLES.slice().sort(function(a,b){ return scores[b.id] - scores[a.id]; });
+}
+
+function showResult(){
+  var order = ranked();
+  var s = order[0], second = order[1];
+  finalStyle = s;
+  var card = document.getElementById("result-card");
+  card.style.background = s.cardBg;
+  var sw = s.colors.map(function(c){ return '<i style="background:' + c[0] + '"></i>'; }).join("");
+  var swNames = s.colors.map(function(c){ return "<span>" + c[1] + "</span>"; }).join("");
+  var chips = s.keywords.map(function(k){ return "<span>#" + k + "</span>"; }).join("");
+  document.getElementById("rc-inner").innerHTML =
+    '<p class="rc-eyebrow">My Aesthetic</p>' +
+    '<h2 class="rc-name">' + s.name + "</h2>" +
+    '<p class="rc-tag">' + s.tag + "</p>" +
+    '<div class="swatches">' + sw + "</div>" +
+    '<div class="swatch-names">' + swNames + "</div>" +
+    '<p class="rc-quote">“' + s.quote + '”</p>' +
+    '<div class="chips">' + chips + "</div>" +
+    '<div class="rc-rows">' +
+      '<div class="rc-row"><b>Signature</b><span>' + s.items + "</span></div>" +
+      '<div class="rc-row"><b>Your scenes</b><span>' + s.scenes + "</span></div>" +
+    "</div>" +
+    '<div class="rc-foot"><span>What\'s Your Aesthetic?</span><span>Aesthetic Test</span></div>';
+  document.getElementById("runner").innerHTML =
+    "With a strong streak of <b>" + second.name + "</b> — " + second.tag.toLowerCase() +
+    ". That's your plot twist.";
+  show("result");
+}
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+document.getElementById("btn-start").addEventListener("click", function(){
+  current = 0; answers = []; show("quiz"); renderQuestion();
+});
+document.getElementById("btn-back").addEventListener("click", function(){
+  if (current > 0){ current--; renderQuestion(); }
+});
+document.getElementById("btn-again").addEventListener("click", function(){
+  current = 0; answers = []; show("start");
+});
+document.getElementById("btn-share").addEventListener("click", function(){
+  var text = "My aesthetic is " + (finalStyle ? finalStyle.name : "") +
+             " ✨ What's yours? Take the 2-minute quiz:";
+  var url = location.href.split("#")[0];
+  if (navigator.share){
+    navigator.share({ title:"What's Your Aesthetic?", text:text, url:url }).catch(function(){});
+  } else if (navigator.clipboard){
+    navigator.clipboard.writeText(text + " " + url).then(function(){ toast("Result copied — paste it anywhere"); });
+  } else {
+    toast("Screenshot the card to share it");
+  }
+});
+</script>
+</body>
+</html>
